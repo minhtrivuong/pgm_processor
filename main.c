@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "image_ops.h"
-#include "pgm_io.h"
+#include "image.h"
+#include "pgm.h"
 
 static void print_menu(void) {
     printf("\n=== BO XU LY ANH PGM ===\n");
