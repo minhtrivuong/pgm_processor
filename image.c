@@ -13,17 +13,17 @@ static unsigned char clamp_pixel(double val) {
 Image* alloc_image(int width, int height, int max_val, const char* format) {
     if (width <= 0 || height <= 0) return NULL;
 
-    Image* img = (Image*)malloc(sizeof(Image));
+    Image* img = (Image*)malloc(sizeof(Image));// cấp bộ nhớ cho img = sizeof(Image)
     if (!img) return NULL;
 
     img->width = width;
-    img->height = height;
+    img->height = height;// gán các thông tin vào img
     img->max_val = max_val;
     strncpy(img->format, format, 2);
     img->format[2] = '\0';
 
     // Cap phat mang chua 'height' con tro hang
-    img->pixels = (unsigned char**)malloc(height * sizeof(unsigned char*));
+    img->pixels = (unsigned char**)malloc(height * sizeof(unsigned char*));// cấp bộ nhớ cho khung pixels bên trong img
     if (!img->pixels) {
         free(img);
         return NULL;
@@ -31,14 +31,14 @@ Image* alloc_image(int width, int height, int max_val, const char* format) {
 
     // Vong lap cap phat 'width' byte cho tung hang
     for (int r = 0; r < height; r++) {
-        img->pixels[r] = (unsigned char*)malloc(width * sizeof(unsigned char));
+        img->pixels[r] = (unsigned char*)malloc(width * sizeof(unsigned char));// cấp bộ nhớ cho từng hàng
         if (!img->pixels[r]) {
             // Neu loi o hang thu r, giai phong toan bo cac hang tu 0 den r-1 truoc khi thoat
             for (int k = 0; k < r; k++) {
                 free(img->pixels[k]);
             }
             free(img->pixels);
-            free(img);
+            free(img);// giải phóng bộ nhớ từ trong ra ngoài nếu ko sẽ bị lỗi ko tồn tại bộ nhớ bé
             return NULL;
         }
     }
@@ -59,9 +59,9 @@ void free_image(Image* img) {
 void invert_image(Image* img) {
     if (!img || !img->pixels) return;
     for (int r = 0; r < img->height; r++) {
-        unsigned char* row = *(img->pixels + r); // So hoc con tro lay hang r
+        unsigned char* row = *(img->pixels + r); // con trỏ chỉ vào hàng r và lưu vào row
         for (int c = 0; c < img->width; c++) {
-            *(row + c) = (unsigned char)(img->max_val - *(row + c));
+            *(row + c) = (unsigned char)(img->max_val - *(row + c));// điều chỉnh ô pixel[r][c] = 255- giá trị pixel[r][c] cũ
         }
     }
 }
@@ -89,15 +89,15 @@ void flip_vertical(Image* img) {
     }
 }
 
-Image* rotate_90_cw(const Image* img) {
+Image* rotate_90_cw(const Image* img) {// const là ko làm thay đổi Image* 
     if (!img || !img->pixels) return NULL;
     // Xoay 90 do: chieu rong moi = chieu cao cu, chieu cao moi = chieu rong cu
-    Image* rotated = alloc_image(img->height, img->width, img->max_val, img->format);
+    Image* rotated = alloc_image(img->height, img->width, img->max_val, img->format);// cấp bộ nhớ cho rotated và đổi height <-> width
     if (!rotated) return NULL;
 
     for (int r = 0; r < img->height; r++) {
         for (int c = 0; c < img->width; c++) {
-            rotated->pixels[c][img->height - 1 - r] = img->pixels[r][c];
+            rotated->pixels[c][img->height - 1 - r] = img->pixels[r][c];// hàng r cột c của img -> hàng c cột height - 1 - r của rotated
         }
     }
     return rotated;
@@ -120,8 +120,8 @@ void adjust_brightness(Image* img, int delta) {
     if (!img || !img->pixels) return;
     for (int r = 0; r < img->height; r++) {
         for (int c = 0; c < img->width; c++) {
-            img->pixels[r][c] = clamp_pixel((double)img->pixels[r][c] + delta);
-        }
+            img->pixels[r][c] = clamp_pixel((double)img->pixels[r][c] + delta);// tăng độ sáng của từng điểm thêm delta
+        }// clamp_pixel = giữ giá trị [0,255];double = tránh tràn 
     }
 }
 
@@ -129,8 +129,8 @@ void adjust_contrast(Image* img, double factor) {
     if (!img || !img->pixels) return;
     for (int r = 0; r < img->height; r++) {
         for (int c = 0; c < img->width; c++) {
-            double new_val = (img->pixels[r][c] - 128.0) * factor + 128.0;
-            img->pixels[r][c] = clamp_pixel(new_val);
+            double new_val = (img->pixels[r][c] - 128.0) * factor + 128.0;// so sánh độ sáng ô pixels với 128.0 rồi nhân với factor +128.0 để trở về ban đầu
+            img->pixels[r][c] = clamp_pixel(new_val);// đưa giá trị về thang[0,255]
         }
     }
 }
